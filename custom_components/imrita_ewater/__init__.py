@@ -9,7 +9,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import ConnectionError, ImritaClient, ProtocolError, Status
-from .const import DOMAIN, NAME
+from .cloud import EwaterCoordinator
+from .const import CONF_EWATER_ACCOUNT, DOMAIN, NAME
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = (Platform.SENSOR, Platform.BINARY_SENSOR)
@@ -31,6 +32,11 @@ class ImritaCoordinator(DataUpdateCoordinator[Status]):
         self.host = entry.data[CONF_HOST]
         assert entry.unique_id is not None
         self.mac = entry.unique_id
+        self.cloud = (
+            EwaterCoordinator(hass, entry, self.mac)
+            if CONF_EWATER_ACCOUNT in entry.options
+            else None
+        )
 
     async def _async_update_data(self) -> Status:
         try:
@@ -53,9 +59,15 @@ def async_get_client(hass: HomeAssistant) -> ImritaClient:
 async def async_setup_entry(hass: HomeAssistant, entry: ImritaConfigEntry) -> bool:
     """Set up an IMRITA softener."""
     coordinator = ImritaCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    if coordinator.cloud is None:
+        await coordinator.async_config_entry_first_refresh()
+    else:
+        coordinator.data = Status()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if coordinator.cloud is not None:
+        entry.async_create_background_task(hass, coordinator.async_refresh(), "imrita_local")
+        entry.async_create_background_task(hass, coordinator.cloud.async_refresh(), "imrita_cloud")
     return True
 
 

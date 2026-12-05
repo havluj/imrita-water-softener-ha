@@ -39,6 +39,6 @@ The integration is implemented and the live Home Assistant smoke test passed. Th
 - [x] Record and commit opt-in account and report requirements before implementing.
 - [x] Confirm HTTPS report shape and compare with the app calculation. Correct the earlier interpretation of the year-labeled series.
 - [x] Document account, report, and availability design.
-- [ ] Implement the read-only HTTPS client and test report parsing, account-device matching, expiry, and request failures.
-- [ ] Add account options, independently scheduled updates, and usage entities. Test link, invalid replacement, outage and recovery, restart, and unlink in Home Assistant.
-- [ ] Document setup, usage windows, and privacy. Verify the app calculation against a live report and package the test build.
+- [x] Implement the read-only HTTPS client and test report parsing, account-device matching, expiry, and request failures.
+- [x] Add account options, independently scheduled updates, and usage entities. Synthetic tests passed on Home Assistant 2026.11.3 and 2026.12.0, including link, invalid replacement, outage and recovery, restart, and unlink.
+- [x] Document setup, usage windows, and privacy. Match the app calculation against the live report and verify live Home Assistant 2026.12.0 setup, link, usage entities, and unlink. Build the manual install archive at `.ewater-private/imrita-ewater-v0.4.0.zip`.

@@ -10,9 +10,11 @@ from homeassistant.const import UnitOfTime, UnitOfVolume, UnitOfVolumeFlowRate
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import ImritaConfigEntry, ImritaCoordinator
-from .entity import ImritaEntity
+from .cloud import EwaterCoordinator
+from .entity import ImritaEntity, device_info
 
 SETTINGS = (
     SensorEntityDescription(key="model"),
@@ -77,10 +79,16 @@ async def async_setup_entry(
 ) -> None:
     """Add flow and configuration sensors from the shared coordinator."""
     coordinator = entry.runtime_data
-    async_add_entities(
+    entities: list[SensorEntity] = (
         [FlowRateSensor(coordinator)]
         + [SettingSensor(coordinator, description) for description in SETTINGS]
     )
+    if coordinator.cloud is not None:
+        entities.extend(
+            UsageSensor(coordinator.cloud, period)
+            for period in ("latest_day", "week", "month", "year")
+        )
+    async_add_entities(entities)
 
 
 class FlowRateSensor(ImritaEntity, SensorEntity):
@@ -124,3 +132,44 @@ class SettingSensor(ImritaEntity, SensorEntity):
     def available(self) -> bool:
         """Return availability for this setting."""
         return super().available and self.native_value is not None
+
+
+class UsageSensor(CoordinatorEntity[EwaterCoordinator], SensorEntity):
+    """A dated usage reading or an app report total."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.VOLUME
+    _attr_native_unit_of_measurement = UnitOfVolume.LITERS
+
+    def __init__(self, coordinator: EwaterCoordinator, period: str) -> None:
+        super().__init__(coordinator)
+        self._period = period
+        self._attr_translation_key = f"water_usage_{period}"
+        self._attr_unique_id = f"{coordinator.mac}_{self._attr_translation_key}"
+        self._attr_device_info = device_info(coordinator.mac)
+
+    @property
+    def native_value(self) -> int | float | None:
+        """Return the report reading in liters."""
+        report = self.coordinator.data
+        return getattr(report, self._period) if report is not None else None
+
+    @property
+    def available(self) -> bool:
+        """Show a reading only for a successful refresh with data."""
+        return super().available and self.native_value is not None
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        """Expose the dated source records for dashboard charts and templates."""
+        if not self.available:
+            return None
+        report = self.coordinator.data
+        if self._period == "latest_day":
+            return {
+                "report_date": report.daily[-1][0],
+                "daily_usage_liters": dict(report.daily),
+            }
+        if self._period == "year":
+            return {"yearly_usage_liters": dict(report.yearly)}
+        return None

@@ -4,18 +4,37 @@ from ipaddress import IPv4Address
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
+from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from . import async_get_client
 from .client import ConnectionError, PortInUseError, ProtocolError, UnsupportedDeviceError
-from .const import DOMAIN, MODEL, NAME
+from .cloud import CloudAuthError, CloudDeviceError, CloudError, EwaterClient
+from .const import CONF_EWATER_ACCOUNT, DOMAIN, MODEL, NAME
 
 
 class ImritaConfigFlow(ConfigFlow, domain=DOMAIN):
     """Discover and verify the softener before storing its address."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> "ImritaOptionsFlow":
+        """Configure optional E-water usage reports."""
+        return ImritaOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, str] | None = None
@@ -78,3 +97,72 @@ class ImritaConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             errors=errors,
         )
+
+
+class ImritaOptionsFlow(OptionsFlowWithReload):
+    """Link, replace, or unlink the vendor account for this device."""
+
+    async def async_step_init(
+        self, user_input: dict | None = None
+    ) -> ConfigFlowResult:
+        """Show account actions."""
+        if CONF_EWATER_ACCOUNT not in self.config_entry.options:
+            return await self.async_step_connect_account()
+        return self.async_show_menu(
+            step_id="init", menu_options=["connect_account", "disconnect_account"]
+        )
+
+    async def async_step_connect_account(
+        self, user_input: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        """Validate credentials and account access to this softener."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            username = user_input[CONF_USERNAME].strip()
+            password = user_input[CONF_PASSWORD]
+            mac = self.config_entry.unique_id
+            assert mac is not None
+            if not username or not password:
+                errors["base"] = "invalid_auth"
+            else:
+                client = EwaterClient(
+                    async_get_clientsession(self.hass), mac, username, password
+                )
+                try:
+                    await client.read_report(self.hass.config.time_zone)
+                except CloudAuthError:
+                    errors["base"] = "invalid_auth"
+                except CloudDeviceError:
+                    errors["base"] = "device_not_found"
+                except CloudError:
+                    errors["base"] = "cannot_connect_cloud"
+                else:
+                    account = {CONF_USERNAME: username, CONF_PASSWORD: password}
+                    return self.async_create_entry(
+                        data={**self.config_entry.options, CONF_EWATER_ACCOUNT: account}
+                    )
+
+        return self.async_show_form(
+            step_id="connect_account",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_USERNAME): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.EMAIL)
+                    ),
+                    vol.Required(CONF_PASSWORD): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_disconnect_account(
+        self, user_input: dict | None = None
+    ) -> ConfigFlowResult:
+        """Remove the login and stop fetching cloud reports."""
+        if user_input is not None:
+            options = dict(self.config_entry.options)
+            options.pop(CONF_EWATER_ACCOUNT, None)
+            return self.async_create_entry(data=options)
+        return self.async_show_form(step_id="disconnect_account")

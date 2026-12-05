@@ -26,10 +26,50 @@
       "unique_id_mismatch": "This address belongs to a different softener."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "E-water account",
+        "menu_options": {
+          "connect_account": "Replace E-water account",
+          "disconnect_account": "Disconnect E-water account"
+        }
+      },
+      "connect_account": {
+        "title": "Connect E-water for usage reports",
+        "description": "Use the E-water account that contains this softener. Home Assistant stores the login to refresh reports from the vendor server.",
+        "data": {
+          "username": "E-water email",
+          "password": "E-water password"
+        }
+      },
+      "disconnect_account": {
+        "title": "Disconnect E-water account",
+        "description": "Remove the saved login and stop fetching water usage reports."
+      }
+    },
+    "error": {
+      "invalid_auth": "The E-water login was rejected. Check your email and password.",
+      "device_not_found": "This E-water account does not contain this softener.",
+      "cannot_connect_cloud": "Could not read the usage report from E-water. Try again later."
+    }
+  },
   "entity": {
     "sensor": {
       "flow_rate": {
         "name": "Flow rate"
+      },
+      "water_usage_latest_day": {
+        "name": "Water usage (latest reported day)"
+      },
+      "water_usage_week": {
+        "name": "Water usage (E-water week)"
+      },
+      "water_usage_month": {
+        "name": "Water usage (E-water month)"
+      },
+      "water_usage_year": {
+        "name": "Water usage (E-water year)"
       },
       "model": {
         "name": "Settings model"

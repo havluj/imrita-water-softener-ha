@@ -7,6 +7,8 @@ from operator import xor
 import re
 import socket
 
+from .const import PRODUCT_ID
+
 _DEVICE_PORT = 20015
 _REPLY_PORT = 20016
 _TIMEOUT = 3
@@ -17,7 +19,6 @@ _DISCOVER = 0xA2
 _DISCOVER_REPLY = 0xA0
 _READ_STATUS = 0xB1
 _STATUS_REPLY = 0xC1
-_PRODUCT = "978611ef1b6740a49d0378a34db113cd"
 
 # Widths of the device_soft_plus status fields, in bitmap order.
 _FIELD_WIDTHS = (
@@ -218,14 +219,14 @@ class ImritaClient:
         frame = await self._exchange(
             host, _request("f" * 32, "F" * 12, _DISCOVER), _DISCOVER_REPLY
         )
-        if frame.product != _PRODUCT or frame.mac in {"0" * 12, "F" * 12}:
+        if frame.product != PRODUCT_ID or frame.mac in {"0" * 12, "F" * 12}:
             raise UnsupportedDeviceError
         return frame.mac
 
     async def read_status(self, host: str, mac: str) -> Status:
         """Read a single status response belonging to the configured softener."""
         frame = await self._exchange(
-            host, _request(_PRODUCT, mac, _READ_STATUS), _STATUS_REPLY, mac
+            host, _request(PRODUCT_ID, mac, _READ_STATUS), _STATUS_REPLY, mac
         )
         return parse_status(frame.payload)
 
@@ -254,7 +255,7 @@ class ImritaClient:
                                 continue
                             if frame.command != reply_command:
                                 continue
-                            if mac is None or (frame.mac == mac and frame.product == _PRODUCT):
+                            if mac is None or (frame.mac == mac and frame.product == PRODUCT_ID):
                                 return frame
                 except (TimeoutError, OSError) as err:
                     raise ConnectionError("No matching UDP response from the softener") from err
