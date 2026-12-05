@@ -15,6 +15,7 @@ Build a read-only Home Assistant custom integration for the IMRITA IMT-S4. Use t
 | R5 | Keep household network details, device identifiers, credentials, raw account data, app archives, and extracted app assets out of Git history, logs, examples, and release artifacts. Use original client code and synthetic parser fixtures. |
 | R6 | Test confirmed telemetry parsing, including malformed and incomplete payloads. Validate Home Assistant setup, availability and recovery, and stable IDs. Document the verified model, install and setup steps, minimum tested Home Assistant version, and offline behavior. Retain a confirmed local read path if one exists. |
 | R7 | Prepare a versioned release installable as a HACS custom repository. Verify the GitHub owner and repository before publishing. Audit the release contents and tracked history for private material. |
+| R8 | Expose valve position, water production, regeneration, leak, salt shortage, and low power as read-only Home Assistant binary sensors. Preserve existing entity IDs and mark unavailable readings individually. Document whether the local connection can supply the app's daily usage report. |
 
 ## Evidence still needed
 
