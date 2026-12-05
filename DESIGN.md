@@ -10,6 +10,8 @@ The original async client will validate frame length, checksum, version, respons
 
 The same status response includes settings. The app resolves the model field through its `device_soft_plus` model table, displays resin volume in liters in metric mode, and maps the regeneration processing field to Wet Salt or Dry Salt. A fresh response agreed with the app on those three settings and on idle flow. These settings are available to read in the protocol, while the integration currently exposes the telemetry listed in the README. The app obtains usage history from its server and the local reply supplies a single accumulated-flow field.
 
+The app's history request also worked over HTTPS for the softener found through account discovery. The response contained dated daily and monthly records, and summing the same windows as the app reproduced its displayed week, month, and year totals. This verifies the cloud report independently of the unverified local accumulated-flow field.
+
 ## Home Assistant lifecycle
 
 - One config entry represents one softener. Ask for its IPv4 address, use the discovered MAC as the stable config entry and device registry identity, and derive entity IDs from this identity and fixed telemetry keys. A reconfiguration flow probes the new address and verifies the same identity.
