@@ -33,6 +33,11 @@ _FLOW_RATE_INDEX = 21
 _LOW_POWER_MASK = 0x01
 _LEAK_MASK = 0x60  # Micro-leak and leak-related valve closure.
 _LOW_SALT_MASK = 0x80
+_SETTINGS_MODELS = (
+    "S15PLus", "S20PLus", "S30PLus", "S40PLus",
+    "EV5PLus", "EV6PLus", "EV7PLus", "EV8PLus",
+    "S15", "S20", "S30", "S40", "EV5", "EV6", "EV7", "EV8",
+)
 
 
 class ProtocolError(ValueError):
@@ -52,6 +57,30 @@ class PortInUseError(ConnectionError):
 
 
 @dataclass(frozen=True)
+class Settings:
+    """Device configuration read from the same reply as telemetry."""
+
+    model: str | None = None
+    salt_mode: str | None = None
+    resin_volume: int | None = None
+    water_hardness: int | None = None
+    regeneration_time: str | None = None
+    regeneration_interval: int | None = None
+    refill_duration: int | None = None
+    downstream_regeneration_duration: int | None = None
+    upstream_regeneration_duration: int | None = None
+    rinse_duration: int | None = None
+    backwash_duration: int | None = None
+    single_use_volume_limit: int | None = None
+    single_use_duration_limit: int | None = None
+    automatic_water_restore_delay: int | None = None
+    automatic_valve_closing_interval: int | None = None
+    unit_preference: str | None = None
+    device_clock: str | None = None
+    device_time_zone: str | None = None
+
+
+@dataclass(frozen=True)
 class Status:
     """Telemetry from one status refresh."""
 
@@ -62,6 +91,7 @@ class Status:
     producing_water: bool | None = None
     leak: bool | None = None
     low_power: bool | None = None
+    settings: Settings = Settings()
 
 
 @dataclass(frozen=True)
@@ -137,6 +167,43 @@ def parse_status(payload: bytes) -> Status:
         producing_water=work_state == 2 if known_work_state else None,
         leak=bool(alarm & _LEAK_MASK) if alarm is not None else None,
         low_power=bool(alarm & _LOW_POWER_MASK) if alarm is not None else None,
+        settings=_parse_settings(fields),
+    )
+
+
+def _clock_time(raw: int | None) -> str | None:
+    if raw is None:
+        return None
+    hour, minute = divmod(raw, 256)
+    if hour < 24 and minute < 60:
+        return f"{hour:02d}:{minute:02d}"
+    return None
+
+
+def _parse_settings(fields: dict[int, int]) -> Settings:
+    model = fields.get(17, len(_SETTINGS_MODELS))
+    time_zone = fields.get(26, 128)
+    # The app encodes UTC+0 as 248 and wraps the byte at UTC+8.
+    utc_offset = (time_zone + 20) % 256 - 12
+    return Settings(
+        model=_SETTINGS_MODELS[model] if model < len(_SETTINGS_MODELS) else None,
+        salt_mode={0: "wet_salt", 1: "dry_salt"}.get(fields.get(27, -1)),
+        resin_volume=fields.get(3),
+        water_hardness=fields.get(4),
+        regeneration_time=_clock_time(fields.get(5)),
+        regeneration_interval=fields.get(6),
+        refill_duration=fields.get(7),
+        downstream_regeneration_duration=fields.get(8),
+        upstream_regeneration_duration=fields.get(28),
+        rinse_duration=fields.get(10),
+        backwash_duration=fields.get(11),
+        single_use_volume_limit=fields.get(12),
+        single_use_duration_limit=fields.get(13),
+        automatic_water_restore_delay=fields.get(14),
+        automatic_valve_closing_interval=fields.get(15),
+        unit_preference={0: "metric", 1: "us_customary"}.get(fields.get(9, -1)),
+        device_clock=_clock_time(fields.get(18)),
+        device_time_zone=f"UTC{utc_offset:+d}" if utc_offset <= 12 else None,
     )
 
 

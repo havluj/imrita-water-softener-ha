@@ -6,6 +6,7 @@ from unittest import TestCase
 
 from custom_components.imrita_ewater.client import (
     ProtocolError,
+    Settings,
     Status,
     _parse_frame,
     _request,
@@ -89,8 +90,71 @@ class StatusTests(TestCase):
         bitmap = (1 << 24) | (1 << 21) | (1 << 4)
         self.assertEqual(
             parse_status(status_payload(bitmap, bytes.fromhex("0020001e000000a0"))),
-            Status(flow_rate=3.0),
+            Status(flow_rate=3.0, settings=Settings(water_hardness=32)),
         )
+
+    def test_decodes_all_settings(self) -> None:
+        indices = (*range(3, 16), 17, 18, 26, 27, 28)
+        bitmap = sum(1 << index for index in indices)
+        data = bytes.fromhex(
+            "18 012c 031e 0e 09 07 00 04 06 01f4 0028 0023 0005 0b 0f2d f9 01 0c"
+        )
+        self.assertEqual(
+            parse_status(status_payload(bitmap, data)).settings,
+            Settings(
+                model="S40",
+                salt_mode="dry_salt",
+                resin_volume=24,
+                water_hardness=300,
+                regeneration_time="03:30",
+                regeneration_interval=14,
+                refill_duration=9,
+                downstream_regeneration_duration=7,
+                upstream_regeneration_duration=12,
+                rinse_duration=4,
+                backwash_duration=6,
+                single_use_volume_limit=500,
+                single_use_duration_limit=40,
+                automatic_water_restore_delay=35,
+                automatic_valve_closing_interval=5,
+                unit_preference="metric",
+                device_clock="15:45",
+                device_time_zone="UTC+1",
+            ),
+        )
+
+    def test_settings_validate_values_independently(self) -> None:
+        indices = (3, 5, 6, 9, 17, 18, 26, 27)
+        bitmap = sum(1 << index for index in indices)
+        data = bytes.fromhex("00 1800 00 ff ff 003c 05 ff")
+        self.assertEqual(
+            parse_status(status_payload(bitmap, data)).settings,
+            Settings(resin_volume=0, regeneration_interval=0),
+        )
+
+    def test_settings_with_us_display_keep_metric_wire_values(self) -> None:
+        indices = (3, 4, 5, 9, 12, 27)
+        bitmap = sum(1 << index for index in indices)
+        data = bytes.fromhex("20 012c 0000 01 00c8 00")
+        self.assertEqual(
+            parse_status(status_payload(bitmap, data)).settings,
+            Settings(
+                resin_volume=32,
+                water_hardness=300,
+                regeneration_time="00:00",
+                unit_preference="us_customary",
+                single_use_volume_limit=200,
+                salt_mode="wet_salt",
+            ),
+        )
+
+    def test_settings_decode_time_zone_wrap_and_boundaries(self) -> None:
+        cases = ((236, "UTC-12"), (248, "UTC+0"), (0, "UTC+8"), (4, "UTC+12"),
+                 (235, None), (5, None))
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                settings = parse_status(status_payload(1 << 26, bytes((raw,)))).settings
+                self.assertEqual(settings.device_time_zone, expected)
 
     def test_rejects_malformed_status(self) -> None:
         cases = (b"\x00", status_payload(1 << 21, b"\x00"), status_payload(0, b"\x00"))

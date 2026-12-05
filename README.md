@@ -1,6 +1,6 @@
 # IMRITA E-water for Home Assistant
 
-Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3 and 2026.12.0.
+Read-only local telemetry and settings for the IMRITA IMT-S4 water softener. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3 and 2026.12.0.
 
 > **Disclaimer:** This project is fully vibe-coded with AI and has had no human code review. It is experimental. Automated tests cover the protocol parser and run separately from the live Home Assistant checks.
 
@@ -18,7 +18,18 @@ Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the 
 
 Home Assistant refreshes readings about every 10 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant and the integration uses the local network without an E-water account.
 
-The local protocol also reports the settings model, wet or dry salt configuration, and resin volume.
+## Softener settings
+
+Open the softener's device page in Home Assistant and look under **Diagnostic** for these read-only entities.
+
+| Settings | Readings |
+| --- | --- |
+| Softener configuration | Settings model, wet or dry salt regeneration, resin volume (L), and water hardness (mg/L) |
+| Regeneration | Start time on the softener's clock, interval (days), and refill, upstream regeneration, downstream regeneration, rinse, and backwash durations (minutes) |
+| Water use and valve | Single-use volume limit (L), single-use duration limit (minutes), automatic water restoration delay (seconds), and automatic valve closing setting (days) |
+| Display and clock | The app's metric or US customary preference, the softener's clock, and its UTC offset |
+
+Settings share the existing local poll. Volumes and hardness use metric units in Home Assistant. For changes, use the E-water app or the appliance controls. A local settings write and read-back path for this device profile still needs verification.
 
 ## Consumption history
 
@@ -28,7 +39,7 @@ The E-water app draws its daily consumption chart and week, month, and year tota
 
 Use manual installation for the current test build. Copy `custom_components/imrita_ewater` from the source or test ZIP into the Home Assistant configuration directory's `custom_components` folder, then restart Home Assistant.
 
-To upgrade v0.1.0, replace the existing integration files and restart Home Assistant. The existing config entry and entity IDs carry over. The four additional binary sensors appear automatically.
+To upgrade, replace the existing integration files and restart Home Assistant. The existing config entry and entity IDs carry over. Version 0.3.0 adds the settings entities automatically.
 
 After the public release, open **Custom repositories** in HACS, add `havluj/imrita-water-softener-ha` as an **Integration**, and download **IMRITA E-water**. Restart Home Assistant.
 
@@ -40,7 +51,7 @@ Home Assistant needs to send UDP traffic to the softener on port 20015 and recei
 
 ## Tests
 
-The automated suite uses synthetic UDP frames and status payloads. It checks request encoding, response validation, flow scaling, valve position, operating modes, alarm flags, and handling of missing and malformed data. It requires no softener or E-water account. Run it in a Python environment with Home Assistant 2026.11.3 installed.
+The automated suite uses synthetic UDP frames and status payloads. It checks request encoding, response validation, flow scaling, valve position, operating modes, alarm flags, settings decoding, and handling of missing and malformed data. It requires no softener or E-water account. Run it in a Python environment with Home Assistant 2026.11.3 installed.
 
 ```sh
 python -m unittest discover -s tests -v

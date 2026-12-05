@@ -25,3 +25,11 @@
 ## Resume
 
 The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. The local `v0.2.0` tag has a test archive at `.ewater-private/imrita-ewater-v0.2.0.zip` and draft release notes at `.ewater-private/release-v0.2.0.md`.
+
+## Local settings
+
+- [x] Trace the Plus app settings screen and compare its field order, units, and conversions against the local status reply.
+- [x] Decode settings and register diagnostic sensors without another poll or account.
+- [x] Test decoding with synthetic fixtures. A live v0.2.0 to v0.3.0 upgrade on Home Assistant 2026.12.0 kept all seven existing entity IDs, added 18 available settings, and recovered from an omitted settings response.
+- [x] Document supported settings and manual upgrade instructions. Prepare the ignored `.ewater-private/imrita-ewater-v0.3.0.zip` test build.
+- [ ] Verify whether this product accepts single-field local writes. Confirm ranges, interactions, and read-back before implementing controls.

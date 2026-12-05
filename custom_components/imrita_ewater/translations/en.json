@@ -30,6 +30,68 @@
     "sensor": {
       "flow_rate": {
         "name": "Flow rate"
+      },
+      "model": {
+        "name": "Settings model"
+      },
+      "salt_mode": {
+        "name": "Regeneration processing",
+        "state": {
+          "wet_salt": "Wet salt",
+          "dry_salt": "Dry salt"
+        }
+      },
+      "resin_volume": {
+        "name": "Resin volume"
+      },
+      "water_hardness": {
+        "name": "Water hardness"
+      },
+      "regeneration_time": {
+        "name": "Regeneration start time"
+      },
+      "regeneration_interval": {
+        "name": "Regeneration interval"
+      },
+      "refill_duration": {
+        "name": "Refill duration"
+      },
+      "downstream_regeneration_duration": {
+        "name": "Downstream regeneration duration"
+      },
+      "upstream_regeneration_duration": {
+        "name": "Upstream regeneration duration"
+      },
+      "rinse_duration": {
+        "name": "Rinse duration"
+      },
+      "backwash_duration": {
+        "name": "Backwash duration"
+      },
+      "single_use_volume_limit": {
+        "name": "Single-use volume limit"
+      },
+      "single_use_duration_limit": {
+        "name": "Single-use duration limit"
+      },
+      "automatic_water_restore_delay": {
+        "name": "Automatic water restoration delay"
+      },
+      "automatic_valve_closing_interval": {
+        "name": "Automatic valve closing interval"
+      },
+      "unit_preference": {
+        "name": "Softener unit preference",
+        "state": {
+          "metric": "Metric",
+          "us_customary": "US customary"
+        }
+      },
+      "device_clock": {
+        "name": "Softener clock"
+      },
+      "device_time_zone": {
+        "name": "Softener time zone"
       }
     },
     "binary_sensor": {
