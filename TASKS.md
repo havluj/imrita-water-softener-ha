@@ -12,7 +12,9 @@
 - [x] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
 - [x] Implement read-only valve position, water production, leak, and low-power entities. Test all operating modes, both leak flags, and missing fields. Verify all seven entities on Home Assistant 2026.11.3 using live status and synthetic active indicators.
 - [x] Trace the app's daily usage report to its server-side dated data. Verify the HTTPS report for the registered softener and reproduce the app's week, month, and year totals. Document the lack of daily history in the local integration.
+- [x] Confirm the integration stays local-only. The vendor account was used to verify the app's report. Daily cloud history stays in E-water.
 - [x] Validate Home Assistant 2026.11.3 against the live unit. Setup, duplicate prevention, reconfiguration, recovery from simulated loss, unload, and a full restart passed.
+- [x] Repeat the parser suite and live smoke test on Home Assistant 2026.12.0.
 - [x] Upgrade from v0.1.0 to v0.2.0 in a saved Home Assistant config. All three existing entity IDs and the config entry stayed intact. Four new entities loaded and read live status.
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.

@@ -1,6 +1,6 @@
 # IMRITA E-water for Home Assistant
 
-Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3.
+Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3 and 2026.12.0.
 
 > **Disclaimer:** This project is fully vibe-coded with AI and has had no human code review. It is experimental. Automated tests cover the protocol parser and run separately from the live Home Assistant checks.
 
@@ -46,4 +46,4 @@ The automated suite uses synthetic UDP frames and status payloads. It checks req
 python -m unittest discover -s tests -v
 ```
 
-Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, restart, and upgrade from v0.1.0 to v0.2.0 on Home Assistant 2026.11.3. Idle flow, nonzero flow, and water production matched the vendor display during normal use. Active regeneration and alarm states have synthetic test coverage and still need live confirmation. Publication is on hold for further testing.
+Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, and restart on Home Assistant 2026.11.3 and 2026.12.0. The v0.1.0 to v0.2.0 upgrade passed on Home Assistant 2026.11.3. Idle flow, nonzero flow, and water production matched the vendor display during normal use. Active regeneration and alarm states have synthetic test coverage and still need live confirmation. Publication is on hold for further testing.
