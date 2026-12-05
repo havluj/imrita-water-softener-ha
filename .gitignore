@@ -1,0 +1,6 @@
+/HANDOFF-IMRITA-EWATER.md
+/.ewater-credentials.json
+/.ewater-private/
+__pycache__/
+.pytest_cache/
+.venv/

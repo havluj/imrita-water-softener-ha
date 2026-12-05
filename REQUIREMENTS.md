@@ -1,0 +1,21 @@
+# IMRITA E-water integration requirements
+
+## Scope
+
+Build a read-only Home Assistant custom integration for the IMRITA IMT-S4. Use the Android E-water app as the protocol reference and validate telemetry on an owned IMT-S4. Physical controls and normal softener operation must remain available when Home Assistant is stopped or disconnected. Valve control, starting regeneration, and Wi-Fi changes are outside this milestone.
+
+## Acceptance criteria
+
+| ID | Requirement and acceptance check |
+| --- | --- |
+| R1 | Trace normal E-water sign-in, device discovery, model selection, and status refresh. Verify the supported model mapping, authenticated device scope, and transport on the owned unit before choosing a backend. |
+| R2 | Complete a live read-only exchange and compare representative values against E-water or the appliance display. Evaluate instantaneous flow, accumulated usage, low salt, and regeneration status. Expose a value only after confirming its meaning, units, and behavior, including the conditions under which it is missing or resets. |
+| R3 | Install under `custom_components` and set up through a Home Assistant config flow. Report invalid credentials and connection failures clearly. Prevent duplicate device entries and use stable registry identifiers independent of display name and IP address. |
+| R4 | Recover from connection loss, session expiry, and Home Assistant restart. Mark stale or missing telemetry unavailable. Use bounded timeouts and retry behavior appropriate to the confirmed transport. Verify that unloading an entry releases its resources. |
+| R5 | Keep household network details, device identifiers, credentials, raw account data, app archives, and extracted app assets out of Git history, logs, examples, and release artifacts. Use original client code and synthetic parser fixtures. |
+| R6 | Test confirmed telemetry parsing, including malformed and incomplete payloads. Validate Home Assistant setup, availability and recovery, and stable IDs. Document the verified model, install and setup steps, minimum tested Home Assistant version, and offline behavior. Retain a confirmed local read path if one exists. |
+| R7 | Prepare a versioned release installable as a HACS custom repository. Verify the GitHub owner and repository before publishing. Audit the release contents and tracked history for private material. |
+
+## Evidence still needed
+
+The app contains multiple softener paths. The actual device type, status transport, account session behavior, field semantics, and availability of a local read path require confirmation. Choose the transport and entity metadata after resolving those gaps. The GitHub release destination also needs verification.
