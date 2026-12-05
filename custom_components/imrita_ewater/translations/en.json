@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your IMRITA softener",
+        "data": {
+          "host": "IPv4 address"
+        }
+      },
+      "reconfigure": {
+        "title": "Update the softener address",
+        "data": {
+          "host": "IPv4 address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read the softener. Check its address and UDP connectivity.",
+      "invalid_host": "Enter a valid IPv4 address for the softener.",
+      "port_in_use": "Home Assistant could not open the UDP reply port (20016).",
+      "unsupported_device": "The device at this address uses an unsupported model profile."
+    },
+    "abort": {
+      "already_configured": "This softener is already configured.",
+      "reconfigure_successful": "The softener address was updated.",
+      "unique_id_mismatch": "This address belongs to a different softener."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "flow_rate": {
+        "name": "Flow rate"
+      }
+    },
+    "binary_sensor": {
+      "low_salt": {
+        "name": "Low salt"
+      },
+      "regenerating": {
+        "name": "Regenerating"
+      }
+    }
+  }
+}
