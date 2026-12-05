@@ -28,6 +28,8 @@ The E-water app draws its daily consumption chart and week, month, and year tota
 
 Use manual installation for the current test build. Copy `custom_components/imrita_ewater` from the source or test ZIP into the Home Assistant configuration directory's `custom_components` folder, then restart Home Assistant.
 
+To upgrade v0.1.0, replace the existing integration files and restart Home Assistant. The existing config entry and entity IDs carry over. The four additional binary sensors appear automatically.
+
 After the public release, open **Custom repositories** in HACS, add `havluj/imrita-water-softener-ha` as an **Integration**, and download **IMRITA E-water**. Restart Home Assistant.
 
 ## Set up
@@ -44,4 +46,4 @@ The automated suite uses synthetic UDP frames and status payloads. It checks req
 python -m unittest discover -s tests -v
 ```
 
-Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, and restart on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing operating mode transitions and active alarms during normal use. Publication is on hold for further testing.
+Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, restart, and upgrade from v0.1.0 to v0.2.0 on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing operating mode transitions and active alarms during normal use. Publication is on hold for further testing.
