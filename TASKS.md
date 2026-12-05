@@ -11,8 +11,9 @@
 - [x] Validate Home Assistant 2026.11.3 against the live unit. Setup, duplicate prevention, reconfiguration, recovery from simulated loss, unload, and a full restart passed.
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.
-- [ ] Audit release contents and publish v0.1.0 once GitHub CLI access is authorized. HACS requires a public repository.
+- [x] Audit the tracked history for household identifiers and credentials and test a fresh install from the v0.1.0 ZIP.
+- [ ] Push main and the v0.1.0 tag, then publish the release once GitHub CLI access is authorized. HACS requires a public repository.
 
 ## Resume
 
-The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. Finish the vendor app or display comparison and confirm the release visibility and GitHub access. Audit all committed files before publishing.
+The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. Finish the vendor app or display comparison and confirm the release visibility and GitHub access. The release archive is `.ewater-private/imrita-ewater-v0.1.0.zip`.
