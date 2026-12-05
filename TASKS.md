@@ -9,6 +9,8 @@
 - [ ] Compare nonzero flow, salt warning, and active regeneration with E-water or the appliance display during normal use. Accumulated usage remains deferred until the local counter's scale and reset behavior are verified.
 - [x] Build the original async UDP client and synthetic parser tests.
 - [x] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
+- [ ] Implement read-only valve position, water production, leak, and low-power entities. Test all operating modes, both leak flags, and missing fields. Verify the expanded entities in Home Assistant.
+- [x] Trace the app's daily usage report to its server-side dated data. Document the lack of daily history in the local integration.
 - [x] Validate Home Assistant 2026.11.3 against the live unit. Setup, duplicate prevention, reconfiguration, recovery from simulated loss, unload, and a full restart passed.
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.
