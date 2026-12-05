@@ -1,6 +1,8 @@
 # IMRITA E-water for Home Assistant
 
-Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the firmware profile shown as `PLus` in the E-water app and Home Assistant 2026.11.3.
+Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3.
+
+> **Disclaimer:** This project is fully vibe-coded with AI and has had no human code review. It is experimental. Automated tests cover the protocol parser and run separately from the live Home Assistant checks.
 
 ## Entities
 
@@ -10,13 +12,15 @@ Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the 
 | Low salt | Whether the softener reports a salt shortage |
 | Regenerating | Whether the softener reports that regeneration is in progress |
 
-Home Assistant refreshes readings about every 10 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant and the integration uses the local network without an E-water account. Accumulated usage and appliance controls are outside this release.
+Home Assistant refreshes readings about every 10 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant and the integration uses the local network without an E-water account.
+
+The local protocol also reports the settings model, wet or dry salt configuration, and resin volume. The current integration exposes the telemetry in the table above. The app gets its week, month, and year usage reports from the vendor server. The scale and reset behavior of the single local accumulated-flow field remain unverified.
 
 ## Install
 
-In HACS, open **Custom repositories**, add `havluj/imrita-water-softener-ha` as an **Integration**, and download **IMRITA E-water**. Restart Home Assistant. HACS requires a [public GitHub repository](https://www.hacs.xyz/docs/faq/private_repositories/).
+Use manual installation for the current test build. Copy `custom_components/imrita_ewater` from the source or test ZIP into the Home Assistant configuration directory's `custom_components` folder, then restart Home Assistant.
 
-For manual installation, copy `custom_components/imrita_ewater` from the release into the Home Assistant configuration directory's `custom_components` folder, then restart Home Assistant.
+After the public release, open **Custom repositories** in HACS, add `havluj/imrita-water-softener-ha` as an **Integration**, and download **IMRITA E-water**. Restart Home Assistant.
 
 ## Set up
 
@@ -24,6 +28,12 @@ Open **Settings → Devices & services → Add integration → IMRITA E-water** 
 
 Home Assistant needs to send UDP traffic to the softener on port 20015 and receive replies on local UDP port 20016. If you run Home Assistant in a container, use networking that routes traffic to the softener and delivers UDP 20016 to Home Assistant. Check for an existing process bound to UDP 20016 if setup reports a port conflict.
 
-## Development
+## Tests
 
-In a Python environment with Home Assistant 2026.11.3 installed, run `python -m unittest discover -s tests -v`.
+The automated suite has eight tests with synthetic UDP frames and status payloads. It checks request encoding, response validation, flow scaling, alarm and regeneration decoding, and handling of missing and malformed data. It requires no softener or E-water account. Run it in a Python environment with Home Assistant 2026.11.3 installed.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, and restart on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing the salt and regeneration indicators during normal use. Publication is on hold for further testing.

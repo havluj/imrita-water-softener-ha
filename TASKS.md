@@ -5,15 +5,16 @@
 - [x] Obtain and fingerprint the E-water archive and trace sign-in, discovery, product mapping, and status.
 - [x] Verify HTTPS sign-in and account discovery. Trace and verify directed LAN discovery and read-only status on the owned IMT-S4.
 - [x] Update the design with the verified product, local transport, and supported telemetry.
-- [ ] Compare the live readings with the E-water app or appliance display. Accumulated usage is deferred until units and reset behavior are verified.
+- [x] Compare idle flow and settings with E-water. The fresh local response agreed with the app on idle flow, settings model, regeneration processing, and resin volume.
+- [ ] Compare nonzero flow, salt warning, and active regeneration with E-water or the appliance display during normal use. Accumulated usage remains deferred until the local counter's scale and reset behavior are verified.
 - [x] Build the original async UDP client and synthetic parser tests.
 - [x] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
 - [x] Validate Home Assistant 2026.11.3 against the live unit. Setup, duplicate prevention, reconfiguration, recovery from simulated loss, unload, and a full restart passed.
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.
 - [x] Audit the tracked history for household identifiers and credentials and test a fresh install from the v0.1.0 ZIP.
-- [ ] Push main and the v0.1.0 tag, then publish the release once GitHub CLI access is authorized. HACS requires a public repository.
+- [ ] Finish further testing before making the repository public and publishing the release. GitHub publishing still needs an authenticated CLI session.
 
 ## Resume
 
-The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. Finish the vendor app or display comparison and confirm the release visibility and GitHub access. The release archive is `.ewater-private/imrita-ewater-v0.1.0.zip`.
+The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. The current test archive is `.ewater-private/imrita-ewater-v0.1.0.zip`.
