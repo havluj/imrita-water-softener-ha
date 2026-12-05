@@ -16,7 +16,7 @@ Read-only local telemetry and settings for the IMRITA IMT-S4 water softener, wit
 | Leak | Whether the softener reports a micro-leak or a leak that triggered valve closure |
 | Low power | Whether the softener reports a low-power alarm |
 
-Home Assistant refreshes local readings about every 10 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant. The local readings require only the local network.
+Home Assistant refreshes local readings about every 5 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant. The local readings require only the local network.
 
 ## Softener settings
 

@@ -25,7 +25,7 @@ class ImritaCoordinator(DataUpdateCoordinator[Status]):
             _LOGGER,
             config_entry=entry,
             name=NAME,
-            update_interval=timedelta(seconds=10),
+            update_interval=timedelta(seconds=5),
             always_update=False,
         )
         self.client = async_get_client(hass)
