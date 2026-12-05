@@ -27,8 +27,11 @@ _FIELD_WIDTHS = (
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 )
 _ALARM_INDEX = 0
+_VALVE_INDEX = 1
 _WORK_STATE_INDEX = 2
 _FLOW_RATE_INDEX = 21
+_LOW_POWER_MASK = 0x01
+_LEAK_MASK = 0x60  # Micro-leak and leak-related valve closure.
 _LOW_SALT_MASK = 0x80
 
 
@@ -55,6 +58,10 @@ class Status:
     flow_rate: float | None = None
     low_salt: bool | None = None
     regenerating: bool | None = None
+    valve_open: bool | None = None
+    producing_water: bool | None = None
+    leak: bool | None = None
+    low_power: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -119,11 +126,17 @@ def parse_status(payload: bytes) -> Status:
 
     flow_rate = fields.get(_FLOW_RATE_INDEX)
     alarm = fields.get(_ALARM_INDEX)
+    valve = fields.get(_VALVE_INDEX)
     work_state = fields.get(_WORK_STATE_INDEX)
+    known_work_state = work_state in (0, 1, 2, 3)
     return Status(
         flow_rate=flow_rate / 10 if flow_rate is not None else None,
         low_salt=bool(alarm & _LOW_SALT_MASK) if alarm is not None else None,
-        regenerating=work_state == 3 if work_state in (0, 1, 2, 3) else None,
+        regenerating=work_state == 3 if known_work_state else None,
+        valve_open=bool(valve) if valve is not None else None,
+        producing_water=work_state == 2 if known_work_state else None,
+        leak=bool(alarm & _LEAK_MASK) if alarm is not None else None,
+        low_power=bool(alarm & _LOW_POWER_MASK) if alarm is not None else None,
     )
 
 

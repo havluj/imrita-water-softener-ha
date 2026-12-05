@@ -38,6 +38,18 @@
       },
       "regenerating": {
         "name": "Regenerating"
+      },
+      "valve_open": {
+        "name": "Valve position"
+      },
+      "producing_water": {
+        "name": "Water production"
+      },
+      "leak": {
+        "name": "Leak"
+      },
+      "low_power": {
+        "name": "Low power"
       }
     }
   }

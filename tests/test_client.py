@@ -22,15 +22,64 @@ class StatusTests(TestCase):
         bitmap = (1 << 21) | (1 << 2) | 1
         self.assertEqual(
             parse_status(status_payload(bitmap, b"\x80\x03\x00\x7b")),
-            Status(flow_rate=12.3, low_salt=True, regenerating=True),
+            Status(
+                flow_rate=12.3,
+                low_salt=True,
+                regenerating=True,
+                producing_water=False,
+                leak=False,
+                low_power=False,
+            ),
         )
 
     def test_zero_and_false_are_valid_readings(self) -> None:
         bitmap = (1 << 21) | (1 << 2) | 1
         self.assertEqual(
             parse_status(status_payload(bitmap, b"\x01\x02\x00\x00")),
-            Status(flow_rate=0.0, low_salt=False, regenerating=False),
+            Status(
+                flow_rate=0.0,
+                low_salt=False,
+                regenerating=False,
+                producing_water=True,
+                leak=False,
+                low_power=True,
+            ),
         )
+
+    def test_decodes_all_operating_modes(self) -> None:
+        for mode in range(4):
+            with self.subTest(mode=mode):
+                result = parse_status(status_payload(1 << 2, bytes((mode,))))
+                self.assertEqual(
+                    result,
+                    Status(regenerating=mode == 3, producing_water=mode == 2),
+                )
+
+    def test_valve_position_is_independent_of_operating_mode(self) -> None:
+        bitmap = (1 << 1) | (1 << 2)
+        for valve, mode in ((0, 3), (1, 2)):
+            with self.subTest(valve=valve, mode=mode):
+                result = parse_status(status_payload(bitmap, bytes((valve, mode))))
+                self.assertEqual(
+                    result,
+                    Status(
+                        valve_open=bool(valve),
+                        regenerating=mode == 3,
+                        producing_water=mode == 2,
+                    ),
+                )
+
+    def test_distinguishes_leak_alarms_from_other_alarm_bits(self) -> None:
+        for alarm, leaking in ((0x1E, False), (0x20, True), (0x40, True), (0xE1, True)):
+            with self.subTest(alarm=alarm):
+                self.assertEqual(
+                    parse_status(status_payload(1, bytes((alarm,)))),
+                    Status(
+                        leak=leaking,
+                        low_salt=bool(alarm & 0x80),
+                        low_power=bool(alarm & 1),
+                    ),
+                )
 
     def test_missing_and_unknown_values(self) -> None:
         self.assertEqual(parse_status(status_payload(0)), Status())

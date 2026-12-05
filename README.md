@@ -9,12 +9,20 @@ Read-only local telemetry for the IMRITA IMT-S4 water softener. Tested with the 
 | Entity | Reading |
 | --- | --- |
 | Flow rate | Instantaneous water flow in L/min |
+| Valve position | Whether the device reports the valve open |
+| Water production | Whether the softener reports water production |
 | Low salt | Whether the softener reports a salt shortage |
 | Regenerating | Whether the softener reports that regeneration is in progress |
+| Leak | Whether the softener reports a micro-leak or a leak that triggered valve closure |
+| Low power | Whether the softener reports a low-power alarm |
 
 Home Assistant refreshes readings about every 10 seconds. A failed refresh or an omitted field makes the affected readings unavailable. Polling resumes automatically when the softener responds again. The softener operates independently of Home Assistant and the integration uses the local network without an E-water account.
 
-The local protocol also reports the settings model, wet or dry salt configuration, and resin volume. The current integration exposes the telemetry in the table above. The app gets its week, month, and year usage reports from the vendor server. The scale and reset behavior of the single local accumulated-flow field remain unverified.
+The local protocol also reports the settings model, wet or dry salt configuration, and resin volume.
+
+## Consumption history
+
+The E-water app draws its daily consumption chart and week, month, and year totals from the vendor server. The local status reply has an instantaneous flow reading and a single accumulated-flow field. Its scale and reset behavior remain unverified. Daily totals and app history are currently available in E-water.
 
 ## Install
 
@@ -30,10 +38,10 @@ Home Assistant needs to send UDP traffic to the softener on port 20015 and recei
 
 ## Tests
 
-The automated suite has eight tests with synthetic UDP frames and status payloads. It checks request encoding, response validation, flow scaling, alarm and regeneration decoding, and handling of missing and malformed data. It requires no softener or E-water account. Run it in a Python environment with Home Assistant 2026.11.3 installed.
+The automated suite uses synthetic UDP frames and status payloads. It checks request encoding, response validation, flow scaling, valve position, operating modes, alarm flags, and handling of missing and malformed data. It requires no softener or E-water account. Run it in a Python environment with Home Assistant 2026.11.3 installed.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, and restart on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing the salt and regeneration indicators during normal use. Publication is on hold for further testing.
+Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, and restart on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing operating mode transitions and active alarms during normal use. Publication is on hold for further testing.
