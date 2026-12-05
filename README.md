@@ -46,4 +46,4 @@ The automated suite uses synthetic UDP frames and status payloads. It checks req
 python -m unittest discover -s tests -v
 ```
 
-Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, restart, and upgrade from v0.1.0 to v0.2.0 on Home Assistant 2026.11.3. The next live checks include nonzero flow and observing operating mode transitions and active alarms during normal use. Publication is on hold for further testing.
+Separately, a live smoke test verified setup, duplicate prevention, reconfiguration, unavailable states, recovery from simulated connection loss, unload, restart, and upgrade from v0.1.0 to v0.2.0 on Home Assistant 2026.11.3. Idle flow, nonzero flow, and water production matched the vendor display during normal use. Active regeneration and alarm states have synthetic test coverage and still need live confirmation. Publication is on hold for further testing.

@@ -6,7 +6,8 @@
 - [x] Verify HTTPS sign-in and account discovery. Trace and verify directed LAN discovery and read-only status on the owned IMT-S4.
 - [x] Update the design with the verified product, local transport, and supported telemetry.
 - [x] Compare idle flow and settings with E-water. The fresh local response agreed with the app on idle flow, settings model, regeneration processing, and resin volume.
-- [ ] Compare nonzero flow, operating mode transitions, and active alarms with E-water or the appliance display during normal use. Accumulated usage remains deferred until the local counter's scale and reset behavior are verified.
+- [x] Compare nonzero flow and water production with the vendor display during normal use. The reported flow values and active water-production state matched local reads, which also captured the idle-to-production transition.
+- [ ] Compare active regeneration and alarm states with E-water or the appliance display when they occur during normal use. Accumulated usage remains deferred until the local counter's scale and reset behavior are verified.
 - [x] Build the original async UDP client and synthetic parser tests.
 - [x] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
 - [x] Implement read-only valve position, water production, leak, and low-power entities. Test all operating modes, both leak flags, and missing fields. Verify all seven entities on Home Assistant 2026.11.3 using live status and synthetic active indicators.
@@ -15,7 +16,7 @@
 - [x] Upgrade from v0.1.0 to v0.2.0 in a saved Home Assistant config. All three existing entity IDs and the config entry stayed intact. Four new entities loaded and read live status.
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.
-- [x] Audit the tracked history for household identifiers and credentials and test a fresh install from the v0.1.0 ZIP.
+- [x] Audit the tracked history for household identifiers and credentials, verify that the v0.2.0 ZIP matches the committed integration files, and test fresh installations.
 - [ ] Finish further testing before making the repository public and publishing the release. GitHub publishing still needs an authenticated CLI session.
 
 ## Resume
