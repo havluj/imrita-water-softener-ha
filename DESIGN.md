@@ -1,24 +1,25 @@
 # IMRITA E-water integration design
 
-## Protocol selection
+## Verified protocol
 
-Trace the Android app's ordinary sign-in, account device list, and softener status refresh. Record the app version and base APK hash and keep the archive and extracted assets in an ignored directory. Follow the device type returned by normal discovery through to status parsing. Confirm the transport and which credentials or session material each step uses before making live requests.
+The Android E-water 2.0.65 base APK matched the reference SHA-256. Its ordinary account sign-in and device list both worked over certificate-verified HTTPS. The registered IMT-S4 maps to the `PLus` product and the `device_soft_plus` parser. The app has separate product codes labelled `S4`, which did not answer the tested unit's local status request.
 
-Compare the owned unit's read-only status with the app or display. Record field names, types, scaling, units, missing values, and any reset behavior using sanitized observations. Select a local transport if the evidence supports an authenticated local read. Otherwise use the confirmed cloud flow and document its offline behavior. The presence of HTTP, MQTT, and WebSocket references in the app leaves each of these choices open.
+Directed IPv4 UDP discovery and status requests succeeded on the owned unit. Use the vendor's discovery request during config flow and require a successful status read from the identified device before creating the entry. The unit accepts requests on UDP 20015 and replies on UDP 20016. A status request using a dynamic receive port timed out. Use local UDP for the integration and keep the vendor account out of Home Assistant setup. Session expiry is specific to the cloud account check and the local integration has no session to renew.
 
-## Integration structure
+The original async client will validate frame length, checksum, version, response type, source address, and device identity. Limit the client to discovery and status requests. Start with the one confirmed product code. Its status payload includes a five-byte field bitmap followed by packed values. Validate the entire payload before exposing any field.
 
-- Use `custom_components/imrita_ewater` for the Home Assistant integration.
-- Keep the async client and parsing independent of Home Assistant. The client owns the confirmed sign-in, device discovery, and status flow and translates transport failures into connection and authentication errors. Use the config entry for the credentials required to resume a session after restart.
-- Use the config flow to authenticate and select a confirmed supported device. Use its stable vendor identity for the config entry and device registry. Derive each entity's unique ID from that identity and a fixed telemetry key.
-- Use a data update coordinator for periodic reads if the protocol uses polling. If the confirmed transport pushes changes, use a tracked subscription feeding the coordinator, with initial status, reconnect, and cleanup managed with the config entry lifecycle.
-- Map validated telemetry to `sensor` and `binary_sensor` entities as appropriate for the confirmed values. Preserve legitimate zero and false readings and leave missing or stale fields unavailable.
-- Use safe exception messages that omit credentials, raw account data, and device identifiers. Route expired credentials through Home Assistant reauthentication when the client cannot renew a session.
+## Home Assistant lifecycle
+
+- One config entry represents one softener. Ask for its IPv4 address, use the discovered MAC as the stable config entry and device registry identity, and derive entity IDs from this identity and fixed telemetry keys. A reconfiguration flow probes the new address and verifies the same identity.
+- Share a lock across the integration's network requests. Each exchange binds the fixed receive port and closes its socket after the response, timeout, or cancellation. Serializing exchanges prevents config flows and multiple entries from competing for the port.
+- Use one data update coordinator per entry with a 10-second polling interval and a bounded response timeout. The usual Home Assistant retry paths handle setup and polling failures. Entries need only their address and stable identity to resume polling after restart.
+- Expose flow in L/min using the app's metric scaling of 0.1 L/min per count. Low salt is bit 7 of the alarm byte. The app maps operating state 3 to regeneration and states 0 through 2 to other operating modes. Use unavailable for absent fields, unknown operating modes, and failed refreshes.
+- Accumulated flow is present in status. Its scale and reset semantics remain unverified, so defer an accumulated-usage entity. Use synthetic fixtures for the confirmed telemetry and packet structure.
 
 ## Verification
 
-Test the original parser with synthetic payloads. Validate config entry setup and duplicate handling, update failure and recovery, unload, and stable entity identity in Home Assistant. Check the real device during a normal read and compare it with the vendor app or appliance display. Choose and document the minimum supported Home Assistant version based on testing.
+Compare app or appliance readings with the local response. Verify Home Assistant config entry setup, duplicate prevention, reconfiguration, availability after a lost response, recovery, unload, and stable identity after reload. Document the minimum tested Home Assistant version and the UDP network requirements.
 
-Home Assistant references [Config flow](https://contributors.home-assistant.io/core/integrations/config-flow/) and [Fetching data](https://contributors.home-assistant.io/core/integrations/fetching-data/).
+Home Assistant references [Config flow](https://contributors.home-assistant.io/core/integrations/config-flow/), [Fetching data](https://contributors.home-assistant.io/core/integrations/fetching-data/), and [Reconfiguration](https://contributors.home-assistant.io/core/integrations/reauth-reconfigure/).
 
 Release reference [HACS integration requirements](https://www.hacs.xyz/docs/publish/integration/).

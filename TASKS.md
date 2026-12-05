@@ -2,10 +2,11 @@
 
 - [x] Record acceptance criteria and commit the requirements.
 - [x] Document the initial design and dependencies.
-- [ ] Obtain and fingerprint the E-water Android archive, then trace sign-in, discovery, model selection, and status.
-- [ ] Verify normal authenticated access and read-only refresh on the owned IMT-S4. Compare with the app or display and document transport, session behavior, and field semantics.
-- [ ] Update the design with the verified protocol and telemetry mapping. Begin implementation once the remaining gaps can be resolved without guessing the API contract or device capabilities.
-- [ ] Build the original async client and parser tests.
+- [x] Obtain and fingerprint the E-water archive and trace sign-in, discovery, product mapping, and status.
+- [x] Verify HTTPS sign-in and account discovery. Trace and verify directed LAN discovery and read-only status on the owned IMT-S4.
+- [x] Update the design with the verified product, local transport, and supported telemetry.
+- [ ] Compare live readings with the app or display. Confirm accumulated-flow units and reset behavior before adding a usage entity.
+- [ ] Build the original async UDP client and synthetic parser tests.
 - [ ] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
 - [ ] Validate installation and config entry recovery in Home Assistant.
 - [ ] Document compatibility, installation, setup, and offline behavior. Prepare HACS metadata and audit release files and history.
@@ -13,4 +14,4 @@
 
 ## Resume
 
-The requirements are committed. Start with the archive and app trace. The handoff identifies Android E-water version 2.0.65 and its expected base APK hash. The ignored workspace directory `.ewater-private/` is for the archive and inspection material. The ignored file `.ewater-credentials.json` is available for the test account's `username` and `password`. Use credentials only once the normal authentication path and destination have been traced. Git currently has no configured remote.
+The APK and private results are in the ignored `.ewater-private/` directory. The status framing and product mapping have been verified on the live unit. Implement the local UDP client using the design. Compare current telemetry with the app or display when available. The integration will require the softener's IPv4 address at setup and uses the discovery response to obtain its identity. Git currently has no configured remote.
