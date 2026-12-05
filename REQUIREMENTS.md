@@ -16,6 +16,8 @@ Build a read-only Home Assistant custom integration for the IMRITA IMT-S4. Use t
 | R6 | Test confirmed telemetry parsing, including malformed and incomplete payloads. Validate Home Assistant setup, availability and recovery, and stable IDs. Document the verified model, install and setup steps, minimum tested Home Assistant version, and offline behavior. Retain a confirmed local read path if one exists. |
 | R7 | Prepare a versioned release installable as a HACS custom repository. Verify the GitHub owner and repository before publishing. Audit the release contents and tracked history for private material. |
 | R8 | Expose valve position, water production, regeneration, leak, salt shortage, and low power as read-only Home Assistant binary sensors. Preserve existing entity IDs and mark unavailable readings individually. Document whether the local connection can supply the app's daily usage report. |
+| R9 | Expose the settings model, salt mode, resin volume, water hardness, regeneration schedule and phase durations, water use limits, automatic valve timings, unit preference, and device clock and time zone as Home Assistant entities. Read them through the existing local status request. Use the confirmed units and mappings, preserve zero settings, and mark missing or invalid values individually unavailable. |
+| R10 | Keep Home Assistant local-only. Enable editing only after confirming a local write and read-back path for this device profile, including allowed values, effects on related settings, and failure handling. Keep settings viewable while local editing is pending. |
 
 ## Evidence still needed
 
