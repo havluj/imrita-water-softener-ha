@@ -12,7 +12,7 @@
 - [x] Build the config flow, runtime lifecycle, stable registry identifiers, and confirmed entities.
 - [x] Implement read-only valve position, water production, leak, and low-power entities. Test all operating modes, both leak flags, and missing fields. Verify all seven entities on Home Assistant 2026.11.3 using live status and synthetic active indicators.
 - [x] Trace the app's daily usage report to its server-side dated data. Verify the HTTPS report for the registered softener and reproduce the app's week, month, and year totals. Document the lack of daily history in the local integration.
-- [x] Confirm the integration stays local-only. The vendor account was used to verify the app's report. Daily cloud history stays in E-water.
+- [x] Release v0.2 with local polling. The current optional account work is tracked below.
 - [x] Validate Home Assistant 2026.11.3 against the live unit. Setup, duplicate prevention, reconfiguration, recovery from simulated loss, unload, and a full restart passed.
 - [x] Repeat the parser suite and live smoke test on Home Assistant 2026.12.0.
 - [x] Upgrade from v0.1.0 to v0.2.0 in a saved Home Assistant config. All three existing entity IDs and the config entry stayed intact. Four new entities loaded and read live status.
@@ -33,3 +33,12 @@ The integration is implemented and the live Home Assistant smoke test passed. Th
 - [x] Test decoding with synthetic fixtures. A live v0.2.0 to v0.3.0 upgrade on Home Assistant 2026.12.0 kept all seven existing entity IDs, added 18 available settings, and recovered from an omitted settings response.
 - [x] Document supported settings and manual upgrade instructions. Prepare the ignored `.ewater-private/imrita-ewater-v0.3.0.zip` test build.
 - [ ] Verify whether this product accepts single-field local writes. Confirm ranges, interactions, and read-back before implementing controls.
+
+## Optional E-water account
+
+- [x] Record and commit opt-in account and report requirements before implementing.
+- [x] Confirm HTTPS report shape and compare with the app calculation. Correct the earlier interpretation of the year-labeled series.
+- [x] Document account, report, and availability design.
+- [ ] Implement the read-only HTTPS client and test report parsing, account-device matching, expiry, and request failures.
+- [ ] Add account options, independently scheduled updates, and usage entities. Test link, invalid replacement, outage and recovery, restart, and unlink in Home Assistant.
+- [ ] Document setup, usage windows, and privacy. Verify the app calculation against a live report and package the test build.
