@@ -19,8 +19,9 @@
 - [x] Document compatibility, installation, setup, and offline behavior. Add HACS metadata.
 - [x] Verify the GitHub destination belongs to the authenticated user.
 - [x] Audit the tracked history for household identifiers and credentials, verify that the v0.2.0 ZIP matches the committed integration files, and test fresh installations.
+- [x] Prepare the local v0.2.0 release tag, installation ZIP, and release notes.
 - [ ] Finish further testing before making the repository public and publishing the release. GitHub publishing still needs an authenticated CLI session.
 
 ## Resume
 
-The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. The current test archive is `.ewater-private/imrita-ewater-v0.2.0.zip`.
+The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. The local `v0.2.0` tag has a test archive at `.ewater-private/imrita-ewater-v0.2.0.zip` and draft release notes at `.ewater-private/release-v0.2.0.md`.
