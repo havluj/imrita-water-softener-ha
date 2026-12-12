@@ -2,7 +2,7 @@
 
 - [x] Record acceptance criteria and commit the requirements.
 - [x] Document the initial design and dependencies.
-- [x] Obtain and fingerprint the E-water archive and trace sign-in, discovery, product mapping, and status.
+- [x] Trace E-water sign-in, discovery, product mapping, and status.
 - [x] Verify HTTPS sign-in and account discovery. Trace and verify directed LAN discovery and read-only status on the owned IMT-S4.
 - [x] Update the design with the verified product, local transport, and supported telemetry.
 - [x] Compare idle flow and settings with E-water. The fresh local response agreed with the app on idle flow, settings model, regeneration processing, and resin volume.
@@ -20,18 +20,18 @@
 - [x] Verify the GitHub destination belongs to the authenticated user.
 - [x] Audit the tracked history for household identifiers and credentials, verify that the v0.2.0 ZIP matches the committed integration files, and test fresh installations.
 - [x] Prepare the local v0.2.0 release tag, installation ZIP, and release notes.
-- [ ] Finish further testing before making the repository public and publishing the release. GitHub publishing still needs an authenticated CLI session.
+- [ ] After publication, verify a fresh installation from the HACS custom repository.
 
-## Resume
+## Development tests
 
-The integration is implemented and the live Home Assistant smoke test passed. The archive and private verification helpers are under the ignored `.ewater-private/` directory. Run the synthetic tests using the command in the README. The verified release destination is `havluj/imrita-water-softener-ha`. The local `v0.2.0` tag has a test archive at `.ewater-private/imrita-ewater-v0.2.0.zip` and draft release notes at `.ewater-private/release-v0.2.0.md`.
+Run `python -m unittest discover -s tests -v` in a Python environment with Home Assistant installed. The suite uses synthetic responses and requires no device or account.
 
 ## Local settings
 
 - [x] Trace the Plus app settings screen and compare its field order, units, and conversions against the local status reply.
 - [x] Decode settings and register diagnostic sensors without another poll or account.
 - [x] Test decoding with synthetic fixtures. A live v0.2.0 to v0.3.0 upgrade on Home Assistant 2026.12.0 kept all seven existing entity IDs, added 18 available settings, and recovered from an omitted settings response.
-- [x] Document supported settings and manual upgrade instructions. Prepare the ignored `.ewater-private/imrita-ewater-v0.3.0.zip` test build.
+- [x] Document supported settings and manual upgrade instructions.
 - [ ] Verify whether this product accepts single-field local writes. Confirm ranges, interactions, and read-back before implementing controls.
 
 ## Optional E-water account
@@ -41,4 +41,4 @@ The integration is implemented and the live Home Assistant smoke test passed. Th
 - [x] Document account, report, and availability design.
 - [x] Implement the read-only HTTPS client and test report parsing, account-device matching, expiry, and request failures.
 - [x] Add account options, independently scheduled updates, and usage entities. Synthetic tests passed on Home Assistant 2026.11.3 and 2026.12.0, including link, invalid replacement, outage and recovery, restart, and unlink.
-- [x] Document setup, usage windows, and privacy. Match the app calculation against the live report and verify live Home Assistant 2026.12.0 setup, link, usage entities, and unlink. Build the manual install archive at `.ewater-private/imrita-ewater-v0.4.0.zip`.
+- [x] Document setup, usage windows, and privacy. Match the app calculation against the live report and verify live Home Assistant 2026.12.0 setup, link, usage entities, and unlink.

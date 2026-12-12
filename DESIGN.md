@@ -2,7 +2,7 @@
 
 ## Verified protocol
 
-The Android E-water 2.0.65 base APK matched the reference SHA-256. Its ordinary account sign-in and device list both worked over certificate-verified HTTPS. The registered IMT-S4 maps to the `PLus` product and the `device_soft_plus` parser. The app has separate product codes labelled `S4`, which did not answer the tested unit's local status request.
+E-water account sign-in and device listing worked over certificate-verified HTTPS. The registered IMT-S4 maps to the `PLus` product and the `device_soft_plus` parser. The app has separate product codes labelled `S4`, which did not answer the tested unit's local status request.
 
 Directed IPv4 UDP discovery and status requests succeeded on the owned unit. Use the vendor's discovery request during config flow and require a successful status read from the identified device before creating the entry. The unit accepts requests on UDP 20015 and replies on UDP 20016. A status request using a dynamic receive port timed out. Use local UDP for initial setup and all live readings. Local polling has no session to renew.
 
