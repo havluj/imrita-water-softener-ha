@@ -58,7 +58,21 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install -r .github/requirements-security.txt
-      - run: pip-audit --strict --requirement requirements-test.txt
+      - name: Audit the installed test dependencies
+        run: |
+          python -m venv --without-pip "$RUNNER_TEMP/audit-target"
+          target="$RUNNER_TEMP/audit-target/bin/python"
+          python -m pip --python "$target" install -r requirements-test.txt
+          site_packages=$("$target" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          exceptions=()
+          # Home Assistant 2026.12.2 redirects orjson imports to its patched replacement.
+          # https://alerts.home-assistant.io/alerts/orjson/
+          if "$target" -c 'import meteorjson, orjson; raise SystemExit(orjson is not meteorjson)'; then
+            echo 'Verified that orjson imports resolve to meteorjson. Excluding four shadowed-package advisories.'
+            exceptions=(--ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+                        --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406)
+          fi
+          pip-audit --strict --path "$site_packages" "${exceptions[@]}"
 
   secrets:
     name: Git secret scan
