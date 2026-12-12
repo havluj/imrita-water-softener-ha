@@ -1,5 +1,7 @@
 # IMRITA E-water for Home Assistant
 
+> **Unofficial integration.** This is an independently developed custom integration for Home Assistant.
+
 Read-only local telemetry and settings for the IMRITA IMT-S4 water softener, with optional usage reports from an E-water account. Tested with the E-water `PLus` protocol profile, the `S40` settings model, and Home Assistant 2026.11.3 and 2026.12.0.
 
 > **Disclaimer:** This project is fully vibe-coded with AI and has had no human code review. It is experimental.
@@ -67,3 +69,7 @@ To upgrade a manual installation, replace the existing integration files and res
 Open **Settings → Devices & services → Add integration → IMRITA E-water** and enter your softener's IPv4 address. If DHCP assigns a new address, open the integration entry's menu, select **Reconfigure**, and enter the new address. The entity IDs remain tied to the same hardware.
 
 Home Assistant needs to send UDP traffic to the softener on port 20015 and receive replies on local UDP port 20016. If you run Home Assistant in a container, use networking that routes traffic to the softener and delivers UDP 20016 to Home Assistant. Check for an existing process bound to UDP 20016 if setup reports a port conflict.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
