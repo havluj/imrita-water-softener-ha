@@ -6,17 +6,22 @@ on:
       - 'v[0-9]*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  validate:
     if: ${{ !github.event.deleted }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - name: Check out the tagged commit
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Require the tag to point to a commit on main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
 
       - name: Verify the tag matches the manifest
         shell: bash
@@ -27,7 +32,15 @@ jobs:
             exit 1
           fi
 
+  release:
+    needs: validate
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
       - name: Publish with generated release notes
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes

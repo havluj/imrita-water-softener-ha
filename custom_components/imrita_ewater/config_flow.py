@@ -121,8 +121,9 @@ class ImritaOptionsFlow(OptionsFlowWithReload):
             username = user_input[CONF_USERNAME].strip()
             password = user_input[CONF_PASSWORD]
             mac = self.config_entry.unique_id
-            assert mac is not None
-            if not username or not password:
+            if mac is None:
+                errors["base"] = "missing_device_identity"
+            elif not username or not password:
                 errors["base"] = "invalid_auth"
             else:
                 client = EwaterClient(

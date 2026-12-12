@@ -214,7 +214,8 @@ class EwaterClient:
     async def read_report(self, time_zone: str) -> UsageReport:
         """Refresh a rejected cached session once, then retry the report."""
         offset = datetime.now(ZoneInfo(time_zone)).utcoffset()
-        assert offset is not None
+        if offset is None:
+            raise CloudError("Could not determine the E-water report time zone offset")
         offset_minutes = -int(offset.total_seconds() // 60)
         had_session = self._device_session is not None
         try:

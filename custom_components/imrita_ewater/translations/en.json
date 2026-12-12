@@ -50,6 +50,7 @@
     },
     "error": {
       "invalid_auth": "The E-water login was rejected. Check your email and password.",
+      "missing_device_identity": "This softener entry is missing its device identity.",
       "device_not_found": "This E-water account does not contain this softener.",
       "cannot_connect_cloud": "Could not read the usage report from E-water. Try again later."
     }

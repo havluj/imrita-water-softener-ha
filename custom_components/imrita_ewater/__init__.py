@@ -6,6 +6,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import ConnectionError, ImritaClient, ProtocolError, Status
@@ -30,8 +31,10 @@ class ImritaCoordinator(DataUpdateCoordinator[Status]):
         )
         self.client = async_get_client(hass)
         self.host = entry.data[CONF_HOST]
-        assert entry.unique_id is not None
-        self.mac = entry.unique_id
+        mac = entry.unique_id
+        if mac is None:
+            raise ConfigEntryError("This softener entry is missing its device identity")
+        self.mac = mac
         self.cloud = (
             EwaterCoordinator(hass, entry, self.mac)
             if CONF_EWATER_ACCOUNT in entry.options

@@ -1,6 +1,14 @@
 /HANDOFF-IMRITA-EWATER.md
 /.ewater-credentials.json
 /.ewater-private/
+.env
+.env.*
+!.env.example
+secrets.yaml
+.storage/
+*.pcap
+*.pcapng
+*.har
 __pycache__/
 .pytest_cache/
 .venv/
